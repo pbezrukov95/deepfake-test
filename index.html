@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake и цифровая грамотность: Тест</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #dbeafe;
+            --success: #10b981;
+            --error: #ef4444;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px var(--shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-text {
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+            color: var(--text-light);
+        }
+
+        .intro-text ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        .intro-text li {
+            margin: 10px 0;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.05rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:focus {
+            outline: 3px solid var(--primary-light);
+            outline-offset: 2px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: left;
+            position: relative;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .option.incorrect {
+            border-color: var(--error);
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option.correct::after {
+            content: '✓';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .option.incorrect::after {
+            content: '✗';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .feedback {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--error);
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            margin: 30px auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-circle svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+
+        .score-circle circle {
+            fill: none;
+            stroke-width: 12;
+        }
+
+        .score-circle .bg {
+            stroke: var(--border);
+        }
+
+        .score-circle .progress {
+            stroke: var(--primary);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .score-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            z-index: 1;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-top: -5px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 30px 0 15px;
+            color: var(--text);
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .option {
+                padding: 14px 16px;
+                font-size: 0.95rem;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .score-text {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.3rem;
+            }
+
+            .content {
+                padding: 25px 15px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Deepfake и цифровая грамотность</h1>
+            <p>Как отличить реальное от искусственного</p>
+        </div>
+
+        <div class="content">
+            <!-- Стартовый экран -->
+            <div id="startScreen" class="screen active">
+                <div class="intro-text">
+                    <p><strong>Проверьте свои знания</strong> о технологии deepfake и научитесь распознавать цифровые подделки!</p>
+                    <ul>
+                        <li>10 вопросов с выбором одного правильного ответа</li>
+                        <li>Мгновенная проверка после каждого ответа</li>
+                        <li>Подробная интерпретация результатов</li>
+                        <li>Время прохождения: ~5-7 минут</li>
+                    </ul>
+                    <p>Готовы начать?</p>
+                </div>
+                <button class="btn" id="startBtn" aria-label="Начать тест">Начать тест</button>
+            </div>
+
+            <!-- Экран вопросов -->
+            <div id="quizScreen" class="screen">
+                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-counter" id="questionCounter">Вопрос 1 из 10</div>
+                <div class="question" id="questionText"></div>
+                <div class="options" id="optionsContainer" role="radiogroup"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="btn" id="nextBtn" style="display: none;" aria-label="Следующий вопрос">Следующий вопрос</button>
+            </div>
+
+            <!-- Экран результатов -->
+            <div id="resultScreen" class="screen">
+                <div class="result-screen">
+                    <div class="score-circle">
+                        <svg width="180" height="180">
+                            <circle class="bg" cx="90" cy="90" r="78"></circle>
+                            <circle class="progress" cx="90" cy="90" r="78" id="scoreProgress"></circle>
+                        </svg>
+                        <div>
+                            <div class="score-text" id="scoreText">0/10</div>
+                            <div class="score-label">правильных</div>
+                        </div>
+                    </div>
+                    <h2 class="result-title" id="resultTitle"></h2>
+                    <p class="result-description" id="resultDescription"></p>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="correctCount">0</div>
+                            <div class="stat-label">Правильных ответов</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="incorrectCount">0</div>
+                            <div class="stat-label">Неправильных ответов</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="percentage">0%</div>
+                            <div class="stat-label">Точность</div>
+                        </div>
+                    </div>
+                    <button class="btn" id="restartBtn" aria-label="Пройти тест заново">Пройти тест заново</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Что такое deepfake?",
+                options: [
+                    "Программа для создания видеоигр",
+                    "Технология синтеза медиа с помощью искусственного интеллекта",
+                    "Способ шифрования данных",
+                    "Метод сжатия видеофайлов"
+                ],
+                correct: 1,
+                explanation: "Deepfake — это технология создания поддельных аудио-, видео- и изображений с использованием искусственного интеллекта и машинного обучения."
+            },
+            {
+                question: "Какой признак может указывать на deepfake видео?",
+                options: [
+                    "Высокое качество изображения",
+                    "Естественные движения губ",
+                    "Несоответствие освещения на лице и фоне",
+                    "Чёткая синхронизация звука"
+                ],
+                correct: 2,
+                explanation: "Несоответствие освещения, теней или отражений на лице и фоне — один из признаков поддельного видео."
+            },
+            {
+                question: "Что означает термин 'GAN' в контексте deepfake?",
+                options: [
+                    "General Audio Network",
+                    "Generative Adversarial Network",
+                    "Global Animation Node",
+                    "Graphical Analysis Neural"
+                ],
+                correct: 1,
+                explanation: "GAN (Generative Adversarial Network) — генеративно-состязательная сеть, которая состоит из двух нейросетей: генератора и дискриминатора, работающих в соревновании."
+            },
+            {
+                question: "Какой из этих признаков НЕ характерен для deepfake?",
+                options: [
+                    "Размытые края вокруг лица",
+                    "Неестественная мимика",
+                    "Идеальная синхронизация губ со звуком",
+                    "Артефакты на границах лица"
+                ],
+                correct: 2,
+                explanation: "Идеальная синхронизация губ со звуком характерна для настоящих видео. В deepfake часто наблюдаются задержки или рассинхронизация."
+            },
+            {
+                question: "Для чего чаще всего используются deepfake?",
+                options: [
+                    "Создание образовательного контента",
+                    "Медицинская диагностика",
+                    "Распространение дезинформации и мошенничество",
+                    "Улучшение качества старых фотографий"
+                ],
+                correct: 2,
+                explanation: "Хотя deepfake имеет легитимные применения, чаще всего эта технология используется для распространения фейков, дезинформации и мошенничества."
+            },
+            {
+                question: "Как защитить себя от deepfake-мошенничества?",
+                options: [
+                    "Никогда не пользоваться интернетом",
+                    "Проверять источник информации и использовать многофакторную аутентификацию",
+                    "Открывать все ссылки из писем",
+                    "Использовать одинаковые пароли везде"
+                ],
+                correct: 1,
+                explanation: "Проверка источников, критическое мышление и многофакторная аутентификация помогают защититься от мошенничества с использованием deepfake."
+            },
+            {
+                question: "Какой инструмент помогает обнаруживать deepfake?",
+                options: [
+                    "Текстовый редактор",
+                    "Специализированные алгоритмы машинного обучения",
+                    "Графический дизайн",
+                    "Система управления базами данных"
+                ],
+                correct: 1,
+                explanation: "Для обнаружения deepfake используются специализированные алгоритмы машинного обучения, которые анализируют артефакты и аномалии в медиа."
+            },
+            {
+                question: "Что такое 'face swap' в контексте deepfake?",
+                options: [
+                    "Замена фона в видео",
+                    "Технология замены лица одного человека на лицо другого",
+                    "Улучшение качества звука",
+                    "Создание 3D-моделей"
+                ],
+                correct: 1,
+                explanation: "Face swap — это технология замены лица одного человека на лицо другого в видео или изображениях, один из основных методов создания deepfake."
+            },
+            {
+                question: "Какой правовой аспект связан с использованием deepfake?",
+                options: [
+                    "Нет никаких правовых ограничений",
+                    "Нарушение права на изображение и распространение ложной информации",
+                    "Только нарушение авторских прав на музыку",
+                    "Только проблемы с качеством видео"
+                ],
+                correct: 1,
+                explanation: "Использование deepfake может нарушать право на изображение, распространять ложную информацию и использоваться для клеветы, что влечёт правовую ответственность."
+            },
+            {
+                question: "Какое действие поможет развить цифровую грамотность?",
+                options: [
+                    "Доверять всей информации в интернете",
+                    "Критически оценивать источники и проверять факты",
+                    "Никогда не проверять информацию",
+                    "Делиться всем без проверки"
+                ],
+                correct: 1,
+                explanation: "Критическое мышление, проверка источников и фактчекинг — основные навыки цифровой грамотности в эпоху deepfake."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressFill = document.getElementById('progressFill');
+        const feedback = document.getElementById('feedback');
+
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+
+            questionCounter.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+            questionText.textContent = q.question;
+
+            const progress = ((currentQuestion) / questions.length) * 100;
+            progressFill.style.width = progress + '%';
+
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = option;
+                btn.setAttribute('role', 'radio');
+                btn.setAttribute('aria-checked', 'false');
+                btn.addEventListener('click', () => selectOption(index, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            feedback.classList.remove('show', 'correct', 'incorrect');
+            nextBtn.style.display = 'none';
+        }
+
+        function selectOption(index, btn) {
+            if (answered) return;
+
+            answered = true;
+            const q = questions[currentQuestion];
+            const options = optionsContainer.querySelectorAll('.option');
+
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+                opt.setAttribute('aria-checked', 'false');
+            });
+
+            btn.setAttribute('aria-checked', 'true');
+
+            if (index === q.correct) {
+                btn.classList.add('correct');
+                score++;
+                feedback.textContent = '✓ Правильно! ' + q.explanation;
+                feedback.classList.add('show', 'correct');
+            } else {
+                btn.classList.add('incorrect');
+                options[q.correct].classList.add('correct');
+                feedback.textContent = '✗ Неправильно. ' + q.explanation;
+                feedback.classList.add('show', 'incorrect');
+            }
+
+            nextBtn.style.display = 'block';
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Показать результат' : 'Следующий вопрос';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+
+            const percentage = (score / questions.length) * 100;
+            const circumference = 2 * Math.PI * 78;
+            const offset = circumference - (percentage / 100) * circumference;
+
+            document.getElementById('scoreText').textContent = `${score}/${questions.length}`;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = questions.length - score;
+            document.getElementById('percentage').textContent = Math.round(percentage) + '%';
+
+            const scoreProgress = document.getElementById('scoreProgress');
+            scoreProgress.style.strokeDasharray = circumference;
+            scoreProgress.style.strokeDashoffset = circumference;
+
+            setTimeout(() => {
+                scoreProgress.style.strokeDashoffset = offset;
+            }, 100);
+
+            let title, description;
+            if (percentage >= 90) {
+                title = '🏆 Отлично!';
+                description = 'Вы прекрасно разбираетесь в теме deepfake и цифровой грамотности! Вы способны распознавать подделки и защищать себя от цифровых угроз.';
+            } else if (percentage >= 70) {
+                title = '👍 Хорошо!';
+                description = 'У вас хорошие знания о deepfake технологиях. Продолжайте изучать тему, чтобы стать ещё более защищёнными в цифровом мире.';
+            } else if (percentage >= 50) {
+                title = '📚 Неплохо';
+                description = 'Базовые знания есть, но стоит углубить понимание темы. Изучите признаки deepfake и методы защиты от цифровых угроз.';
+            } else {
+                title = '💡 Есть над чем работать';
+                description = 'Рекомендуем подробнее изучить тему deepfake и цифровой грамотности. Это важные навыки в современном цифровом мире!';
+            }
+
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultDescription').textContent = description;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            resultScreen.classList.remove('active');
+            startScreen.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
